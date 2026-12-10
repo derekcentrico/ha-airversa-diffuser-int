@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.1
+
+- Pass optional device info fields to the `DeviceInfo` constructor instead of
+  setting them afterwards, which Home Assistant 2026.12 warns about and
+  2027.12 will stop accepting.
+- Read the device's config entry through `config_entry_id` on Home Assistant
+  2026.12, which deprecates `config_entries` for removal in 2027.10. Older
+  releases keep using `config_entries`.
+- Tests run against Home Assistant 2026.12.1 with the `pytest-homeassistant`
+  plugin.
+
 ## 2.1.0
 
 - Fix switch state staying `unknown` on firmware that acknowledges with a
