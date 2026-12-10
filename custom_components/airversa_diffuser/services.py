@@ -95,8 +95,10 @@ def _diffuser_for_device(
     if device is None:
         raise ServiceValidationError(f"unknown device {device_id}")
     # config_entry_id replaced config_entries in 2026.12; older releases lack it
-    entry_id = getattr(device, "config_entry_id", None)
-    entry_ids = [entry_id] if entry_id else device.config_entries
+    if hasattr(device, "config_entry_id"):
+        entry_ids = [device.config_entry_id] if device.config_entry_id else []
+    else:
+        entry_ids = device.config_entries
     for entry_id in entry_ids:
         diffuser = hass.data.get(DOMAIN, {}).get(entry_id)
         if diffuser is not None:
