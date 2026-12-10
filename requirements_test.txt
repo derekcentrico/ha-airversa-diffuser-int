@@ -1,6 +1,7 @@
-pytest-homeassistant-custom-component
+pytest-homeassistant==2026.12.1
 ruff
 # Requirements of the bluetooth component, which the test plugin does not pull in
+aiohasupervisor
 aiousbwatcher
 bluetooth-adapters
 bluetooth-auto-recovery
