@@ -82,6 +82,7 @@ async def test_anp_entities(hass: HomeAssistant, no_connect) -> None:
         (DOMAIN, ADDRESS), entry.entry_id
     )
     assert device.model == "Scenta Plug (ANP)"
+    assert device.model_id == "ANP"
     assert device.sw_version == "11.1.2"
 
 
