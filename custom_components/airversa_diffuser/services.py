@@ -94,7 +94,12 @@ def _diffuser_for_device(
     device = dr.async_get(hass).async_get(device_id)
     if device is None:
         raise ServiceValidationError(f"unknown device {device_id}")
-    for entry_id in device.config_entries:
+    # config_entry_id replaced config_entries in 2026.12; older releases lack it
+    if hasattr(device, "config_entry_id"):
+        entry_ids = [device.config_entry_id] if device.config_entry_id else []
+    else:
+        entry_ids = device.config_entries
+    for entry_id in entry_ids:
         diffuser = hass.data.get(DOMAIN, {}).get(entry_id)
         if diffuser is not None:
             return diffuser

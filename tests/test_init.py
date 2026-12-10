@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
@@ -335,3 +335,45 @@ async def test_unread_slot_on_preset_only_device(
         diffuser, {"slot": 2, "start": time(8, 0), "end": time(9, 0)}
     )
     assert schedule.work_mode == 0
+
+
+async def test_set_schedule_rejects_other_device(
+    hass: HomeAssistant, no_connect
+) -> None:
+    """A device from another integration is not resolved to a diffuser."""
+    await _setup(hass, "SP1ANP_E360F87E")
+    other = MockConfigEntry(domain="other")
+    other.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("other", "x")}
+    )
+
+    with pytest.raises(ServiceValidationError, match="not an Airversa"):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_schedule",
+            {"device_id": device.id, "slot": 1, "mist": 10, "pause": 100},
+            blocking=True,
+        )
+
+
+async def test_set_schedule_rejects_device_without_entry(
+    hass: HomeAssistant, no_connect
+) -> None:
+    """A device with no config entry fails validation, not with an AttributeError."""
+    entry = await _setup(hass, "SP1ANP_E360F87E")
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, ADDRESS), entry.entry_id
+    )
+    detached = Mock(spec=["config_entry_id"], config_entry_id=None)
+
+    with (
+        patch.object(dr.DeviceRegistry, "async_get", return_value=detached),
+        pytest.raises(ServiceValidationError, match="not an Airversa"),
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_schedule",
+            {"device_id": device.id, "slot": 1, "mist": 10, "pause": 100},
+            blocking=True,
+        )
