@@ -21,18 +21,23 @@ LEGACY_MODEL_NAME = "Scenta SP3M"
 
 def device_info(diffuser: AirversaDiffuser, entry: ConfigEntry) -> DeviceInfo:
     """Build the device registry entry shared by every entity."""
-    info = DeviceInfo(
+    # Unknown values are left out rather than passed as None, so they do not
+    # clear what the registry already holds. Passing them to the constructor
+    # avoids item assignment, which is deprecated since DeviceInfo became a
+    # dataclass in 2026.12.
+    optional: dict[str, str] = {}
+    if diffuser.model:
+        optional["model_id"] = diffuser.model
+    if diffuser.advertised_firmware:
+        optional["sw_version"] = diffuser.advertised_firmware
+    return DeviceInfo(
         connections={(CONNECTION_BLUETOOTH, diffuser.address)},
         identifiers={(DOMAIN, diffuser.address)},
         name=entry.title,
         manufacturer="Airversa",
         model=MODEL_NAMES.get(diffuser.model or "", LEGACY_MODEL_NAME),
+        **optional,
     )
-    if diffuser.model:
-        info["model_id"] = diffuser.model
-    if diffuser.advertised_firmware:
-        info["sw_version"] = diffuser.advertised_firmware
-    return info
 
 
 class AirversaEntity(Entity):
